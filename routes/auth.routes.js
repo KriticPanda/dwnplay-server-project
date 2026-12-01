@@ -19,13 +19,15 @@ router.post("/login", async (req, res, next) => {
     const user = await User.findOne({ email: email.trim().toLowerCase() });
 
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ message: "Email or password is incorrect" });
+      return res
+        .status(401)
+        .json({ message: "Email or password is incorrect" });
     }
 
     const token = jwt.sign(
       { userId: user._id.toString() },
       process.env.TOKEN_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: "12h" },
     );
 
     return res.status(200).json({
@@ -44,11 +46,13 @@ router.post("/login", async (req, res, next) => {
 router.get("/verify", verifyToken, async (req, res, next) => {
   try {
     const user = await User.findById(req.payload.userId).select(
-      "username email createdAt"
+      "username email createdAt",
     );
 
     if (!user) {
-      return res.status(401).json({ message: "User for this token was not found" });
+      return res
+        .status(401)
+        .json({ message: "User for this token was not found" });
     }
 
     return res.status(200).json({
