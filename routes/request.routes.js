@@ -33,6 +33,19 @@ function isValidDescription(description) {
   );
 }
 
+router.get("/open", async (req, res, next) => {
+  try {
+    const requests = await Request.find({ status: "open" })
+      .select("gameId gameTitle availability description status createdAt userId")
+      .populate("userId", "username avatarUrl")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({ requests });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.use(verifyToken);
 
 router.get("/search", async (req, res, next) => {
